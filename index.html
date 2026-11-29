@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Keyboard Studio, a browser music studio played with your computer keyboard and mouse.">
+  <title>Keyboard Studio</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='black'/%3E%3Ctext x='32' y='46' font-family='Georgia,serif' font-size='40' text-anchor='middle' fill='%23d4af37'%3EK%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main>
+    <h1>Keyboard Studio</h1>
+    <p class="subtitle">Make music with your computer keyboard and the mouse.</p>
+
+    <nav class="tabs" role="tablist">
+      <button type="button" class="tab" role="tab" data-tab="sound">Sound</button>
+      <button type="button" class="tab" role="tab" data-tab="music">Music</button>
+      <button type="button" class="tab" role="tab" data-tab="rhythm">Rhythm</button>
+      <button type="button" class="tab" role="tab" data-tab="visuals">Visuals</button>
+    </nav>
+
+    <section class="panel" id="panel-sound">
+      <div class="panel-grid">
+        <label class="field">
+          <span class="knob-label">Sound</span>
+          <select id="preset"></select>
+        </label>
+
+        <label class="knob">
+          <span class="knob-label">Volume</span>
+          <input type="range" id="volume" min="0" max="100" value="60">
+          <output id="volume-out"></output>
+        </label>
+
+        <label class="knob">
+          <span class="knob-label">Attack</span>
+          <input type="range" id="attack" min="0" max="100" value="10">
+          <output id="attack-out"></output>
+        </label>
+
+        <label class="knob">
+          <span class="knob-label">Release</span>
+          <input type="range" id="release" min="0" max="100" value="30">
+          <output id="release-out"></output>
+        </label>
+
+        <label class="knob">
+          <span class="knob-label">Filter</span>
+          <input type="range" id="cutoff" min="0" max="100" value="80">
+          <output id="cutoff-out"></output>
+        </label>
+
+        <label class="knob">
+          <span class="knob-label">Reverb</span>
+          <input type="range" id="reverb" min="0" max="100" value="15">
+          <output id="reverb-out"></output>
+        </label>
+
+        <label class="knob">
+          <span class="knob-label">Delay</span>
+          <input type="range" id="delay-mix" min="0" max="100" value="0">
+          <output id="delay-mix-out"></output>
+        </label>
+
+        <label class="knob">
+          <span class="knob-label">Delay time</span>
+          <input type="range" id="delay-time" min="50" max="1000" value="300">
+          <output id="delay-time-out"></output>
+        </label>
+
+        <label class="knob">
+          <span class="knob-label">Feedback</span>
+          <input type="range" id="delay-feedback" min="0" max="90" value="35">
+          <output id="delay-feedback-out"></output>
+        </label>
+
+        <div class="field">
+          <span class="knob-label">Bend and vibrato</span>
+          <div id="bend-pad" class="bend-pad" aria-label="Pitch bend and vibrato pad">
+            <span id="bend-dot" class="bend-dot"></span>
+            <span class="bend-hint">Drag: sideways bends, up adds vibrato</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-music" hidden>
+      <div class="panel-grid">
+        <label class="field">
+          <span class="knob-label">Scale lock</span>
+          <select id="scale"></select>
+        </label>
+
+        <label class="field">
+          <span class="knob-label">Root note</span>
+          <select id="root"></select>
+        </label>
+
+        <label class="field">
+          <span class="knob-label">Chords</span>
+          <select id="chord"></select>
+        </label>
+
+        <div class="field">
+          <span class="knob-label">Metronome</span>
+          <button type="button" id="metronome">Metronome off</button>
+        </div>
+      </div>
+      <p class="panel-hint">With a scale selected, every key lands on a note of that scale. With a chord selected, one key plays the whole chord.</p>
+    </section>
+
+    <section class="panel" id="panel-rhythm" hidden>
+      <div id="sequencer" class="sequencer"></div>
+      <div class="panel-actions">
+        <button type="button" id="seq-play">Play</button>
+        <button type="button" id="seq-clear">Clear</button>
+      </div>
+      <p class="panel-hint">Arrow keys play the drums: down is kick, left is snare, right is hi-hat, up is open hat. Tempo is set below the piano.</p>
+    </section>
+
+    <section class="panel" id="panel-visuals" hidden>
+      <div class="scene-switch">
+        <button type="button" data-scene="network" class="selected">Neural network</button>
+        <button type="button" data-scene="galaxy">Galaxy</button>
+      </div>
+      <div class="mic-row">
+        <button type="button" id="mic-toggle">Use microphone</button>
+        <label class="knob mic-sensitivity">
+          <span class="knob-label">Mic sensitivity</span>
+          <input type="range" id="mic-sensitivity" min="1" max="10" step="0.5" value="4">
+          <output id="mic-sensitivity-out"></output>
+        </label>
+        <output id="mic-status" class="mic-status"></output>
+      </div>
+      <div id="neurons" class="neurons"></div>
+      <canvas id="visualizer" class="visualizer"></canvas>
+      <p class="panel-hint">Drag to rotate, mouse wheel to zoom, double click to reset the view. While the microphone is on, the visuals follow it instead of the piano. Nothing is recorded or sent anywhere.</p>
+    </section>
+
+    <div class="stage-bar">
+      <div class="octave">
+        <span class="knob-label">Octave</span>
+        <button type="button" id="octave-down" aria-label="Octave down">-</button>
+        <output id="octave-value">4</output>
+        <button type="button" id="octave-up" aria-label="Octave up">+</button>
+      </div>
+
+      <label class="knob tempo">
+        <span class="knob-label">Tempo</span>
+        <input type="range" id="tempo" min="40" max="200" value="120">
+        <output id="tempo-out"></output>
+      </label>
+    </div>
+
+    <div class="piano-frame">
+      <div id="piano" class="piano" aria-label="Piano">
+        <canvas id="sparks" class="sparks"></canvas>
+      </div>
+    </div>
+
+    <div class="record-bar">
+      <button type="button" id="rec" class="rec-button">Record</button>
+      <button type="button" id="rec-stop">Stop</button>
+      <button type="button" id="rec-play">Play</button>
+      <button type="button" id="rec-clear">Clear</button>
+      <button type="button" id="rec-export">Export WAV</button>
+      <label class="loop-toggle">
+        <input type="checkbox" id="rec-loop">
+        <span>Loop</span>
+      </label>
+      <label class="loop-toggle">
+        <input type="checkbox" id="rec-mic">
+        <span>Include microphone</span>
+      </label>
+      <label class="loop-toggle" title="Plays your microphone through the speakers. Use headphones to avoid feedback.">
+        <input type="checkbox" id="mic-monitor">
+        <span>Hear microphone (headphones)</span>
+      </label>
+      <span id="mic-meter" class="mic-meter" title="Microphone level" hidden>
+        <span id="mic-meter-fill" class="mic-meter-fill"></span>
+      </span>
+      <output id="rec-status" class="rec-status">Ready</output>
+    </div>
+
+    <p class="help">Bottom row Z X C V B N M with S D G H J for the low notes. Top row Q W E R T Y U I O P [ ] with the number keys for the high notes. Comma and period change octave, arrow keys play drums. The last keys on the right are played with the mouse.</p>
+  </main>
+
+  <footer>(c) 2026 Guillermo Perez</footer>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

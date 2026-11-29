@@ -1,0 +1,484 @@
+:root {
+  --black: #000000;
+  --black-soft: #0d0d0d;
+  --gold: #d4af37;
+  --gold-light: #f0d878;
+  --gold-dark: #8a6d1f;
+  --ivory: #f4ecd2;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--black);
+  color: var(--gold);
+  font-family: Georgia, 'Times New Roman', serif;
+}
+
+main {
+  flex: 1;
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 40px 16px 24px;
+  text-align: center;
+}
+
+h1 {
+  margin: 0 0 8px;
+  font-size: 2.4rem;
+  font-weight: normal;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold-light);
+}
+
+.subtitle {
+  margin: 0 0 28px;
+  color: var(--gold-dark);
+  font-style: italic;
+}
+
+/* Boutons et champs */
+
+select,
+button {
+  background: var(--black);
+  color: var(--gold);
+  border: 1px solid var(--gold);
+  border-radius: 2px;
+  padding: 6px 14px;
+  font: inherit;
+  cursor: pointer;
+}
+
+select option,
+select optgroup {
+  background: var(--black);
+  color: var(--gold);
+}
+
+button:hover:not(:disabled),
+select:hover {
+  background: var(--gold);
+  color: var(--black);
+}
+
+button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+button.selected {
+  background: var(--gold);
+  color: var(--black);
+}
+
+input[type='range'] {
+  width: 100%;
+  accent-color: var(--gold);
+}
+
+output {
+  color: var(--gold-light);
+  font-size: 0.85rem;
+}
+
+.knob-label {
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-size: 0.72rem;
+  color: var(--gold);
+}
+
+/* Onglets */
+
+.tabs {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  margin-bottom: -1px;
+}
+
+.tab {
+  border-radius: 2px 2px 0 0;
+  border-color: var(--gold-dark);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+}
+
+.tab.selected {
+  border-color: var(--gold);
+}
+
+.panel {
+  min-height: 190px;
+  margin-bottom: 24px;
+  padding: 20px;
+  border: 1px solid var(--gold);
+  background: var(--black-soft);
+}
+
+.panel-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 18px 24px;
+  text-align: left;
+}
+
+.field,
+.knob {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field select {
+  width: 100%;
+}
+
+.panel-hint {
+  margin: 16px 0 0;
+  color: var(--gold-dark);
+  font-size: 0.85rem;
+  font-style: italic;
+}
+
+.panel-actions {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+/* Pad de pitch bend */
+
+.bend-pad {
+  position: relative;
+  height: 90px;
+  border: 1px dashed var(--gold-dark);
+  background: var(--black);
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+}
+
+.bend-dot {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 10px var(--gold);
+  pointer-events: none;
+}
+
+.bend-hint {
+  position: absolute;
+  top: 6px;
+  left: 0;
+  right: 0;
+  font-size: 0.7rem;
+  color: var(--gold-dark);
+  pointer-events: none;
+}
+
+/* Sequenceur */
+
+.sequencer {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.seq-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.seq-label {
+  width: 80px;
+  text-align: left;
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.seq-cell {
+  flex: 1;
+  height: 34px;
+  padding: 0;
+  border-color: var(--gold-dark);
+  border-radius: 2px;
+}
+
+.seq-cell.beat {
+  margin-left: 6px;
+}
+
+.seq-cell.on {
+  background: var(--gold);
+  border-color: var(--gold-light);
+}
+
+.seq-cell.playing {
+  box-shadow: 0 0 0 2px var(--gold-light);
+}
+
+.seq-cell:hover:not(:disabled) {
+  background: var(--gold-dark);
+}
+
+.seq-cell.on:hover {
+  background: var(--gold-light);
+}
+
+/* Visuels */
+
+.scene-switch {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.mic-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 12px 24px;
+  margin-bottom: 12px;
+}
+
+.mic-sensitivity {
+  width: 200px;
+  text-align: left;
+}
+
+.mic-status {
+  min-width: 120px;
+  font-size: 0.8rem;
+  font-style: italic;
+  color: var(--gold-dark);
+}
+
+.neurons {
+  height: 320px;
+  margin-bottom: 12px;
+}
+
+.neurons canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.visualizer {
+  display: block;
+  width: 100%;
+  height: 110px;
+  border-top: 1px solid var(--gold-dark);
+}
+
+/* Barre au dessus du piano */
+
+.stage-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 16px 40px;
+  margin-bottom: 16px;
+}
+
+.octave {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.octave output {
+  min-width: 1.5em;
+  font-weight: bold;
+}
+
+.tempo {
+  width: 220px;
+  text-align: left;
+}
+
+/* Piano: 22 touches blanches de largeur egale. La largeur et la position des noires sont fixees en JS. */
+
+.piano-frame {
+  padding: 6px;
+  background: var(--gold-dark);
+  border: 1px solid var(--gold);
+}
+
+.piano {
+  position: relative;
+  display: flex;
+  height: 240px;
+  user-select: none;
+  touch-action: none;
+}
+
+.sparks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.key {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 10px;
+  font-size: 0.8rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: box-shadow 0.15s;
+}
+
+.key.white {
+  flex: 1;
+  background: var(--ivory);
+  color: var(--gold-dark);
+  border: 1px solid var(--black);
+  border-radius: 0 0 4px 4px;
+}
+
+.key.black {
+  position: absolute;
+  top: 0;
+  height: 60%;
+  z-index: 2;
+  background: var(--black);
+  color: var(--gold);
+  border: 1px solid var(--gold-dark);
+  border-radius: 0 0 3px 3px;
+}
+
+.key.white.active {
+  background: var(--gold);
+  color: var(--black);
+  box-shadow: 0 0 22px var(--gold-light);
+}
+
+.key.black.active {
+  background: var(--gold-dark);
+  color: var(--black);
+  box-shadow: 0 0 18px var(--gold);
+}
+
+/* Barre d'enregistrement */
+
+.record-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px 10px;
+  margin-top: 16px;
+}
+
+.rec-button.recording {
+  background: var(--gold);
+  color: var(--black);
+  animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+.loop-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.loop-toggle input {
+  accent-color: var(--gold);
+}
+
+.mic-meter {
+  display: inline-block;
+  width: 80px;
+  height: 10px;
+  border: 1px solid var(--gold-dark);
+}
+
+.mic-meter-fill {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--gold);
+}
+
+.rec-status {
+  min-width: 90px;
+  font-style: italic;
+  color: var(--gold-dark);
+}
+
+.help {
+  margin: 24px 0 8px;
+  color: var(--gold-dark);
+  font-size: 0.9rem;
+}
+
+footer {
+  padding: 16px;
+  text-align: center;
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  color: var(--gold-dark);
+}
+
+@media (max-width: 600px) {
+  h1 {
+    font-size: 1.6rem;
+  }
+
+  .piano {
+    height: 180px;
+  }
+
+  .key {
+    font-size: 0.65rem;
+  }
+
+  .seq-label {
+    width: 52px;
+    font-size: 0.6rem;
+  }
+
+  .seq-cell.beat {
+    margin-left: 3px;
+  }
+}
