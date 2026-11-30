@@ -6,7 +6,8 @@ import { PRESETS, DEFAULT_PRESET } from './presets.js';
 import { Piano, KEYS } from './piano.js';
 import { SCALES, CHORDS, NOTE_NAMES, scaleSemitones } from './theory.js';
 import { Drums, DRUM_NAMES } from './drums.js';
-import { Transport } from './transport.js';
+import { Transport, TICKS_PER_BEAT } from './transport.js';
+import { Arpeggiator, ARP_PATTERNS, ARP_RATES } from './arpeggiator.js';
 import { Metronome } from './metronome.js';
 import { Sequencer } from './sequencer.js';
 import { Recorder } from './recorder.js';
@@ -50,6 +51,7 @@ let rootOffset = 0;
 let chordKey = 'off';
 let metronomeOn = false;
 let sequencerOn = false;
+let arpOn = false;
 
 const keyByCode = new Map(KEYS.map((key) => [key.code, key]));
 
@@ -82,12 +84,18 @@ function startNote(code) {
 
   const notes = resolveNotes(keyByCode.get(code));
   playingByCode.set(code, notes);
-
-  notes.forEach((midi) => synth.noteOn(midi, `${code}-${midi}`));
   piano.setActive(code, true);
 
   const origin = piano.keyOrigin(code);
   sparks.emit(origin.x, origin.y);
+
+  // Avec l'arpegiateur, la touche ne sonne pas seule: ses notes vont au motif
+  if (arpOn) {
+    arp.press(code, notes);
+    return;
+  }
+
+  notes.forEach((midi) => synth.noteOn(midi, `${code}-${midi}`));
   stage.pulse(notes[0]);
 
   recorder.record({ type: 'on', notes });
@@ -99,9 +107,15 @@ function stopNote(code) {
     return;
   }
 
-  notes.forEach((midi) => synth.noteOff(`${code}-${midi}`));
   playingByCode.delete(code);
   piano.setActive(code, false);
+
+  if (arpOn) {
+    arp.release(code);
+    return;
+  }
+
+  notes.forEach((midi) => synth.noteOff(`${code}-${midi}`));
 
   recorder.record({ type: 'off', notes });
 }
@@ -207,19 +221,37 @@ $('rec-loop').addEventListener('change', (event) => {
 // Transport: metronome et sequenceur partagent la meme horloge
 // ---------------------------------------------------------------------------
 
-transport.addListener(({ step, time }) => {
-  if (metronomeOn && step % 4 === 0) {
-    metronome.click(time, step % 16 === 0);
+// Une note de l'arpegiateur: on previent les visuels et l'enregistreur a l'instant ou elle sonne
+function handleArpNote({ midi, start, end }) {
+  const context = engine.context;
+
+  setTimeout(() => {
+    stage.pulse(midi);
+    recorder.record({ type: 'on', notes: [midi] });
+  }, Math.max(0, (start - context.currentTime) * 1000));
+
+  setTimeout(() => {
+    recorder.record({ type: 'off', notes: [midi] });
+  }, Math.max(0, (end - context.currentTime) * 1000));
+}
+
+const arp = new Arpeggiator(synth, handleArpNote);
+
+// Le transport compte en ticks (1/12 de temps). Un temps = 12 ticks, une double croche = 3 ticks.
+transport.addListener(({ tick, time }) => {
+  if (metronomeOn && tick % TICKS_PER_BEAT === 0) {
+    metronome.click(time, tick % (TICKS_PER_BEAT * 4) === 0);
   }
 });
-transport.addListener((event) => {
-  if (sequencerOn) {
-    sequencer.onStep(event);
+transport.addListener(({ tick, time }) => {
+  if (sequencerOn && tick % 3 === 0) {
+    sequencer.onStep({ step: tick / 3, time });
   }
 });
+transport.addListener((event) => arp.onTick(event));
 
 function syncTransport() {
-  if (metronomeOn || sequencerOn) {
+  if (metronomeOn || sequencerOn || arpOn) {
     transport.start();
   } else {
     transport.stop();
@@ -247,6 +279,22 @@ $('seq-play').addEventListener('click', () => {
 });
 
 $('seq-clear').addEventListener('click', () => sequencer.clear());
+
+// ---------------------------------------------------------------------------
+// Arpegiateur
+// ---------------------------------------------------------------------------
+
+$('arp-toggle').addEventListener('click', () => {
+  // On relache d'abord les touches tenues, dans l'ancien mode, pour ne laisser aucune note coincee
+  stopAllNotes();
+  arp.clear();
+  synth.releaseGroup('arp-');
+
+  arpOn = !arpOn;
+  arp.enabled = arpOn;
+  setToggle($('arp-toggle'), arpOn, 'Arpeggiator on', 'Arpeggiator off');
+  syncTransport();
+});
 
 // ---------------------------------------------------------------------------
 // Microphone: les visuels suivent le micro au lieu du son du piano
@@ -456,6 +504,16 @@ bindKnob('mic-sensitivity', (v) => {
   return v;
 }, (v) => `x${v}`);
 
+bindKnob('arp-gate', (v) => {
+  arp.gate = v / 100;
+  return v;
+}, percent);
+
+bindKnob('arp-swing', (v) => {
+  arp.swing = v / 100;
+  return v;
+}, percent);
+
 bindKnob('tempo', (v) => {
   transport.tempo = v;
   return v;
@@ -533,6 +591,26 @@ $('root').addEventListener('change', (event) => {
 fillSelect($('chord'), CHORDS, (chord) => chord.label);
 $('chord').addEventListener('change', (event) => {
   chordKey = event.target.value;
+});
+
+Object.entries(ARP_PATTERNS).forEach(([key, label]) => {
+  const option = document.createElement('option');
+  option.value = key;
+  option.textContent = label;
+  $('arp-pattern').appendChild(option);
+});
+$('arp-pattern').addEventListener('change', (event) => {
+  arp.pattern = event.target.value;
+});
+
+fillSelect($('arp-rate'), ARP_RATES, (rate) => rate.label);
+$('arp-rate').value = arp.rate;
+$('arp-rate').addEventListener('change', (event) => {
+  arp.rate = event.target.value;
+});
+
+$('arp-range').addEventListener('change', (event) => {
+  arp.range = Number(event.target.value);
 });
 
 // Apres un choix, le select rend le focus: sinon taper une lettre changerait l'option

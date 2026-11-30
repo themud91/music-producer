@@ -107,7 +107,47 @@
           <button type="button" id="metronome">Metronome off</button>
         </div>
       </div>
-      <p class="panel-hint">With a scale selected, every key lands on a note of that scale. With a chord selected, one key plays the whole chord.</p>
+
+      <h3 class="panel-subtitle">Arpeggiator</h3>
+      <div class="panel-grid">
+        <div class="field">
+          <span class="knob-label">Arpeggiator</span>
+          <button type="button" id="arp-toggle">Arpeggiator off</button>
+        </div>
+
+        <label class="field">
+          <span class="knob-label">Pattern</span>
+          <select id="arp-pattern"></select>
+        </label>
+
+        <label class="field">
+          <span class="knob-label">Rate</span>
+          <select id="arp-rate"></select>
+        </label>
+
+        <label class="field">
+          <span class="knob-label">Range</span>
+          <select id="arp-range">
+            <option value="1">1 octave</option>
+            <option value="2">2 octaves</option>
+            <option value="3">3 octaves</option>
+          </select>
+        </label>
+
+        <label class="knob">
+          <span class="knob-label">Note length</span>
+          <input type="range" id="arp-gate" min="10" max="100" value="60">
+          <output id="arp-gate-out"></output>
+        </label>
+
+        <label class="knob">
+          <span class="knob-label">Swing</span>
+          <input type="range" id="arp-swing" min="0" max="100" value="0">
+          <output id="arp-swing-out"></output>
+        </label>
+      </div>
+
+      <p class="panel-hint">With a scale selected, every key lands on a note of that scale. With a chord selected, one key plays the whole chord. With the arpeggiator on, hold one or more keys and the notes are played one by one at the tempo.</p>
     </section>
 
     <section class="panel" id="panel-rhythm" hidden>

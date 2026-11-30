@@ -14,6 +14,7 @@ A music studio that runs in the browser and is played with the computer keyboard
   - Five synthesis methods: oscillator mixing, FM, Karplus-Strong plucked strings, vowel formants and filtered noise.
 - **Effects**: reverb and delay with feedback. Pitch bend and vibrato pad.
 - **Music helpers**: scale lock (nine scales, any root note), one key chords, metronome.
+- **Arpeggiator**: hold one or more keys (or a chord) and the notes are played one by one, locked to the tempo. Five patterns (up, down, up and down, random, as played), four rates (quarter, eighth, sixteenth, triplets), one to three octaves, adjustable note length and swing. Every note fires a neuron in the 3D visuals.
 - **Drums** synthesized by code (kick, snare, hi-hat, open hat) on the arrow keys, and a 16 step sequencer.
 - **Recorder**: record what you play, replay it, loop it, and export it as a `.wav` file. "Include microphone" mixes your microphone (a guitar, your voice) into the exported file, next to the piano and the drums. "Hear microphone" plays it live through your headphones.
 - **Visuals**: golden sparks on every note, an audio visualizer, and two 3D scenes built with Three.js that react to the real volume of the music.
@@ -50,7 +51,8 @@ js/noise.js           shared white noise buffer
 js/effects.js         reverb and delay
 js/theory.js          scales and chords
 js/drums.js           synthesized drums
-js/transport.js       shared clock for metronome and sequencer
+js/transport.js       shared clock for metronome, sequencer and arpeggiator
+js/arpeggiator.js     arpeggiator patterns and note scheduling
 js/metronome.js       metronome click
 js/sequencer.js       16 step grid
 js/recorder.js        event recording, loop and WAV export

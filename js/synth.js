@@ -74,7 +74,9 @@ export class Synth {
     }
   }
 
-  noteOn(midi, id = midi) {
+  // when (optionnel): instant du contexte audio ou la note doit demarrer, pour l'arpegiateur.
+  // Sans when, la note demarre tout de suite.
+  noteOn(midi, id = midi, when) {
     const context = this.#engine.ensure();
 
     // Evite de superposer deux fois la meme note
@@ -83,7 +85,7 @@ export class Synth {
     }
 
     const preset = this.#preset;
-    const now = context.currentTime;
+    const now = Math.max(when ?? 0, context.currentTime);
 
     const filter = context.createBiquadFilter();
     filter.type = 'lowpass';
@@ -311,19 +313,28 @@ export class Synth {
     voice.sources.push(source);
   }
 
-  noteOff(id) {
+  // when (optionnel): instant futur ou la note doit se relacher (arpegiateur).
+  // La voix quitte la liste tout de suite, mais continue de sonner jusqu'a cet instant.
+  noteOff(id, when) {
     const voice = this.#voices.get(id);
     if (!voice) {
       return;
     }
 
     const context = this.#engine.context;
-    const now = context.currentTime;
+    const scheduled = when !== undefined && when > context.currentTime;
+    const now = scheduled ? when : context.currentTime;
     const release = this.#release;
+    const gain = voice.envelope.gain;
 
-    voice.envelope.gain.cancelScheduledValues(now);
-    voice.envelope.gain.setValueAtTime(voice.envelope.gain.value, now);
-    voice.envelope.gain.setTargetAtTime(0, now, Math.max(release / 4, 0.005));
+    if (scheduled && gain.cancelAndHoldAtTime) {
+      // Fige la valeur que l'enveloppe aura a cet instant futur, puis lance le relachement
+      gain.cancelAndHoldAtTime(now);
+    } else {
+      gain.cancelScheduledValues(now);
+      gain.setValueAtTime(gain.value, now);
+    }
+    gain.setTargetAtTime(0, now, Math.max(release / 4, 0.005));
 
     voice.sources.forEach((source) => source.stop(now + release + STOP_MARGIN));
 

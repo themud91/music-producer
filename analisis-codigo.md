@@ -53,8 +53,20 @@ metronomo ----------------------------------------------------------------------
 ## 5. Ritmo (`transport.js`, `drums.js`, `sequencer.js`, `metronome.js`)
 
 - `setInterval` solo no es lo bastante regular para ritmo. `Transport` usa un planificador con anticipo (lookahead): cada 25 ms programa los pasos que caen en los proximos 100 ms usando el tiempo preciso del contexto de audio (`context.currentTime`).
-- Metronomo y secuenciador son oyentes del mismo transporte, por eso siempre van sincronizados y comparten el tempo.
-- Un paso es una semicorchea (`60 / tempo / 4` segundos).
+- Metronomo, secuenciador y arpegiador son oyentes del mismo transporte, por eso siempre van sincronizados y comparten el tempo.
+- La unidad del transporte es el tick, 1/12 de negra. 12 es el minimo comun multiplo de 4 (semicorcheas) y 3 (tresillos), asi todos los ritmos caen exactamente sobre un tick y no hay redondeos. Una negra son 12 ticks, una semicorchea 3 y un tresillo de corchea 4. Cada oyente recibe `{ tick, time, duration }`. El secuenciador solo actua cada 3 ticks y convierte el tick en paso con `tick / 3`.
+
+## 5b. Arpegiador (`arpeggiator.js`)
+
+- Guarda las teclas mantenidas (`Map` de tecla a notas, en orden de pulsacion) y, en cada tick que cae sobre la velocidad elegida, programa la nota siguiente del patron.
+- Patrones: sube, baja, sube y baja, aleatorio y "como se toco". Para sube y baja no se repiten las notas de los extremos, o sonarian dos veces seguidas. El rango de octavas repite las notas una o dos octavas mas arriba, con la misma regla de plegado por encima de MIDI 108.
+- Las notas se programan con tiempo exacto, no con `setTimeout`. Para eso `Synth.noteOn(midi, id, when)` y `Synth.noteOff(id, when)` aceptan un instante del reloj de audio. El resultado se midio con un espia sobre los osciladores: a 120 BPM los intervalos son 0.250, 0.125 y 0.167 s para corcheas, semicorcheas y tresillos, sin desvios.
+- Soltar una nota en el futuro tiene un detalle: la envolvente no se puede leer en un instante futuro. Por eso se usa `cancelAndHoldAtTime`, que fija el valor que tendra la envolvente en ese instante y despues lanza el release. Si el navegador no lo ofrece (Firefox), se recurre a una aproximacion.
+- `noteOff` con instante futuro saca la voz de la lista enseguida, aunque siga sonando hasta ese instante. Por eso el pitch bend no afecta a las notas ya programadas del arpegio.
+- El swing retrasa una nota de cada dos hasta media separacion (con 100 %, intervalos de 0.375 y 0.125 s).
+- Con el arpegiador activo, una tecla no suena sola: sus notas pasan al patron. Antes de cambiar de modo se sueltan todas las teclas, para no dejar notas pegadas.
+- Los sonidos de ataque lento (pad, cuerdas) salen muy suaves en un arpegio, porque cada nota dura menos que su ataque. Se corrige con Note length o con Attack.
+- Cada nota del arpegio avisa a la interfaz (`onNote`), que dispara la neurona y registra la nota en el grabador a la hora en que suena.
 - La bateria es sintesis: bombo (seno con caida de frecuencia), caja (ruido filtrado mas un tono), hi-hat (ruido filtrado con caida corta o larga). El ruido blanco se crea una vez y se reutiliza.
 - El resaltado visual del paso se programa con `setTimeout` segun el tiempo de audio programado.
 
